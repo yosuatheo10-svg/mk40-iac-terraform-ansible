@@ -1,0 +1,22 @@
+# Server "mentah": hanya OS, systemd, SSH, sudo, dan Python (syarat Ansible)
+FROM ubuntu:24.04
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      systemd systemd-sysv openssh-server sudo python3 python3-apt \
+      iproute2 iptables kmod ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && touch -d 2000-01-01 /var/lib/apt/lists
+
+# Image resmi Ubuntu punya user "ubuntu"; image lain belum tentu
+RUN id ubuntu >/dev/null 2>&1 || useradd -m -s /bin/bash ubuntu
+RUN echo 'ubuntu ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/90-ubuntu \
+ && chmod 0440 /etc/sudoers.d/90-ubuntu \
+ && install -d -m 700 -o ubuntu -g ubuntu /home/ubuntu/.ssh \
+ && systemctl disable ssh.socket || true
+RUN systemctl enable ssh.service \
+ && rm -f /etc/nologin /run/nologin \
+ && systemctl mask getty.target console-getty.service
+
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

@@ -1,0 +1,4 @@
+# Salin menjadi terraform.tfvars
+student_identifier = "42430006"
+# ssh_port         = 2222
+# app_port         = 8080

@@ -1,0 +1,22 @@
+---
+ops_user: devops_ops
+ssh_public_key_file: "~/.ssh/mk40_iac_key.pub"
+data_dir: /opt/helpdesk-data
+app_name: campus-helpdesk-api
+app_src_dir: /opt/campus-helpdesk-api
+app_port: 8080
+student_name: "Yosua Theo Fraktus Michael Jagga Wali"
+docker_repo_url: https://download.docker.com/linux/ubuntu
+docker_use_official_repo: true
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+# tag image = sidik jari isi folder app/
+app_tag: >-
+  {{ (lookup('ansible.builtin.file', playbook_dir ~ '/../app/app.py')
+      ~ lookup('ansible.builtin.file', playbook_dir ~ '/../app/requirements.txt')
+      ~ lookup('ansible.builtin.file', playbook_dir ~ '/../app/Dockerfile'))
+     | hash('sha1') | truncate(12, true, '') }}
